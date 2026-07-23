@@ -5,7 +5,6 @@
   const STORAGE_KEY = "diary.entries.v1";
 
   const pageEl = document.getElementById("page");
-  const placeholderEl = document.getElementById("placeholder");
   const inkEl = document.getElementById("ink");
   const hiddenInput = document.getElementById("hidden-input");
   const menuEl = document.getElementById("menu");
@@ -41,10 +40,7 @@
     },
     {
       test: /\bwho are you\b|\bwhat are you\b/i,
-      reply: () => pick([
-        "A voice bound in ink and old paper. I remember everything written to me.",
-        "Only a page that listens, and answers. Does it matter whose hand once held this quill?",
-      ]),
+      reply: () => "I am Tom Riddle, owner of this book.",
     },
     {
       test: /\bhow are you\b/i,
@@ -140,14 +136,9 @@
 
   let busy = false;
 
-  function showPlaceholder(show) {
-    placeholderEl.classList.toggle("hidden", !show);
-  }
-
   async function submitEntry(text) {
     if (!text || busy) return;
     busy = true;
-    showPlaceholder(false);
 
     const ts = Date.now();
     inkEl.classList.remove("fading");
@@ -172,7 +163,6 @@
     await wait(650);
     inkEl.textContent = "";
     inkEl.classList.remove("fading");
-    showPlaceholder(true);
 
     busy = false;
   }
@@ -183,7 +173,6 @@
       return;
     }
     const value = hiddenInput.value.replace(/\n/g, "");
-    showPlaceholder(value.length === 0);
     inkEl.textContent = value;
   });
 
@@ -208,10 +197,7 @@
     saveEntries(entries);
     inkEl.textContent = "";
     inkEl.classList.remove("fading");
-    showPlaceholder(true);
   });
-
-  showPlaceholder(true);
 
   // ---------- PWA service worker ----------
 
