@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
   <title>The Diary</title>
 
-  <meta name="theme-color" content="#05070a" />
+  <meta name="theme-color" content="#f7f3e8" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="The Diary" />
   <meta name="description" content="A living diary that writes back." />
 
@@ -32,20 +32,18 @@
     <button id="close-menu-btn" class="menu-item">Close</button>
   </nav>
 
-  <main id="page" class="page" aria-live="polite"></main>
-
-  <form id="entry-form" class="entry-form">
+  <main id="page" class="page">
+    <div id="placeholder" class="placeholder">Touch the page, and write, Vaishnavi&hellip;</div>
+    <div id="ink" class="ink"></div>
     <textarea
-      id="entry-input"
-      class="entry-input"
-      placeholder="Write your mind here..."
-      rows="1"
+      id="hidden-input"
+      class="hidden-input"
       autocomplete="off"
       autocorrect="off"
       spellcheck="false"
+      aria-label="Write to the diary"
     ></textarea>
-    <button type="submit" class="send-btn" aria-label="Write">&#10148;</button>
-  </form>
+  </main>
 
   <script src="app.js"></script>
 </body>

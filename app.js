@@ -5,8 +5,9 @@
   const STORAGE_KEY = "diary.entries.v1";
 
   const pageEl = document.getElementById("page");
-  const formEl = document.getElementById("entry-form");
-  const inputEl = document.getElementById("entry-input");
+  const placeholderEl = document.getElementById("placeholder");
+  const inkEl = document.getElementById("ink");
+  const hiddenInput = document.getElementById("hidden-input");
   const menuEl = document.getElementById("menu");
   const menuBtn = document.getElementById("menu-btn");
   const closeMenuBtn = document.getElementById("close-menu-btn");
@@ -109,52 +110,9 @@
     return pick(fallbacks);
   }
 
-  // ---------- rendering ----------
+  // ---------- helpers ----------
 
-  function scrollToBottom() {
-    pageEl.scrollTop = pageEl.scrollHeight;
-  }
-
-  function formatTime(ts) {
-    return new Date(ts).toLocaleString(undefined, {
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-    });
-  }
-
-  function renderEmptyState() {
-    const div = document.createElement("div");
-    div.className = "empty-state";
-    div.textContent = `The pages are blank, ${USER_NAME}. Write something, and see what writes back.`;
-    pageEl.appendChild(div);
-  }
-
-  function renderStoredEntry(entry) {
-    const mine = document.createElement("div");
-    mine.className = "entry mine";
-    mine.innerHTML = `<div class="bubble"></div><div class="timestamp"></div>`;
-    mine.querySelector(".bubble").textContent = entry.userText;
-    mine.querySelector(".timestamp").textContent = formatTime(entry.ts);
-    pageEl.appendChild(mine);
-
-    const diary = document.createElement("div");
-    diary.className = "entry diary";
-    diary.innerHTML = `<div class="bubble"></div>`;
-    diary.querySelector(".bubble").textContent = entry.diaryText;
-    pageEl.appendChild(diary);
-  }
-
-  function renderAll() {
-    pageEl.innerHTML = "";
-    if (entries.length === 0) {
-      renderEmptyState();
-      return;
-    }
-    entries.forEach(renderStoredEntry);
-    scrollToBottom();
-  }
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   function typewrite(el, text, speedMs) {
     return new Promise((resolve) => {
@@ -174,57 +132,72 @@
         }
         cursor.before(document.createTextNode(text[i]));
         i++;
-        scrollToBottom();
       }, speedMs);
     });
   }
 
   // ---------- interaction ----------
 
-  async function handleSubmit(e) {
-    e.preventDefault();
-    const text = inputEl.value.trim();
-    if (!text) return;
+  let busy = false;
 
-    inputEl.value = "";
-    autoSize();
+  function showPlaceholder(show) {
+    placeholderEl.classList.toggle("hidden", !show);
+  }
 
-    if (entries.length === 0) pageEl.innerHTML = "";
+  async function submitEntry(text) {
+    if (!text || busy) return;
+    busy = true;
+    showPlaceholder(false);
 
-    const mine = document.createElement("div");
-    mine.className = "entry mine";
-    mine.innerHTML = `<div class="bubble"></div><div class="timestamp"></div>`;
-    mine.querySelector(".bubble").textContent = text;
-    mine.querySelector(".timestamp").textContent = formatTime(Date.now());
-    pageEl.appendChild(mine);
-    scrollToBottom();
+    const ts = Date.now();
+    inkEl.classList.remove("fading");
+    inkEl.textContent = text;
 
-    const diary = document.createElement("div");
-    diary.className = "entry diary";
-    diary.innerHTML = `<div class="bubble"></div>`;
-    pageEl.appendChild(diary);
-    scrollToBottom();
+    // let the written words sit on the page, then sink into it
+    await wait(1100);
+    inkEl.classList.add("fading");
+    await wait(650);
+    inkEl.textContent = "";
+    inkEl.classList.remove("fading");
 
     const replyText = generateReply(text);
-    await typewrite(diary.querySelector(".bubble"), replyText, 22);
+    await typewrite(inkEl, replyText, 22);
 
-    entries.push({ userText: text, diaryText: replyText, ts: Date.now() });
+    entries.push({ userText: text, diaryText: replyText, ts });
     saveEntries(entries);
+
+    // let the diary's answer sit a while, then it fades too, leaving a blank page
+    await wait(2200);
+    inkEl.classList.add("fading");
+    await wait(650);
+    inkEl.textContent = "";
+    inkEl.classList.remove("fading");
+    showPlaceholder(true);
+
+    busy = false;
   }
 
-  function autoSize() {
-    inputEl.style.height = "auto";
-    inputEl.style.height = Math.min(inputEl.scrollHeight, 120) + "px";
-  }
+  hiddenInput.addEventListener("input", () => {
+    if (busy) {
+      hiddenInput.value = "";
+      return;
+    }
+    const value = hiddenInput.value.replace(/\n/g, "");
+    showPlaceholder(value.length === 0);
+    inkEl.textContent = value;
+  });
 
-  formEl.addEventListener("submit", handleSubmit);
-  inputEl.addEventListener("input", autoSize);
-  inputEl.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !e.shiftKey) {
+  hiddenInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
       e.preventDefault();
-      formEl.requestSubmit();
+      if (busy) return;
+      const text = hiddenInput.value.trim();
+      hiddenInput.value = "";
+      submitEntry(text);
     }
   });
+
+  pageEl.addEventListener("click", () => hiddenInput.focus());
 
   menuBtn.addEventListener("click", () => menuEl.classList.toggle("hidden"));
   closeMenuBtn.addEventListener("click", () => menuEl.classList.add("hidden"));
@@ -233,10 +206,12 @@
     if (!confirm("Burn every page? This cannot be undone.")) return;
     entries = [];
     saveEntries(entries);
-    renderAll();
+    inkEl.textContent = "";
+    inkEl.classList.remove("fading");
+    showPlaceholder(true);
   });
 
-  renderAll();
+  showPlaceholder(true);
 
   // ---------- PWA service worker ----------
 
