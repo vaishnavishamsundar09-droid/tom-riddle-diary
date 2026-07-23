@@ -1,0 +1,224 @@
+:root {
+  color-scheme: dark;
+  --bg: #05070a;
+  --bg-2: #0a0f0c;
+  --ink-green: #3ddc84;
+  --ink-green-dim: #1f6b45;
+  --ink-glow: rgba(61, 220, 132, 0.55);
+  --parchment: #d8d2c0;
+  --parchment-dim: #8b8a7c;
+  --border: #16241c;
+  --danger: #b3543f;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+  color: var(--parchment);
+  overflow: hidden;
+  position: relative;
+}
+
+.vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background:
+    radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.55) 100%);
+}
+
+.top-bar {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(env(safe-area-inset-top, 0px) + 14px) 20px 14px;
+  background: linear-gradient(180deg, rgba(5,7,10,1) 60%, rgba(5,7,10,0));
+  border-bottom: 1px solid var(--border);
+}
+
+.title {
+  margin: 0;
+  font-size: 1.15rem;
+  letter-spacing: 0.12em;
+  font-weight: 400;
+  color: var(--ink-green);
+  text-shadow: 0 0 10px var(--ink-glow), 0 0 2px var(--ink-glow);
+}
+
+.title .rm { color: var(--ink-green-dim); }
+
+.icon-btn {
+  background: none;
+  border: none;
+  color: var(--parchment-dim);
+  font-size: 1.4rem;
+  padding: 4px 10px;
+  cursor: pointer;
+  line-height: 1;
+}
+.icon-btn:active { color: var(--ink-green); }
+
+.menu {
+  position: absolute;
+  top: 56px;
+  right: 14px;
+  z-index: 20;
+  background: #0b0d0a;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+  overflow: hidden;
+  min-width: 240px;
+}
+.menu.hidden { display: none; }
+.menu-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  color: var(--parchment);
+  padding: 14px 16px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border);
+}
+.menu-item:last-child { border-bottom: none; color: var(--parchment-dim); }
+.menu-item:active { background: rgba(61,220,132,0.08); }
+
+.page {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 18px 18px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  z-index: 2;
+}
+
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 640px;
+  width: 100%;
+}
+
+.entry.mine { align-self: flex-end; align-items: flex-end; }
+.entry.diary { align-self: flex-start; align-items: flex-start; }
+
+.bubble {
+  padding: 10px 14px;
+  border-radius: 4px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.entry.mine .bubble {
+  background: rgba(216, 210, 192, 0.06);
+  color: var(--parchment);
+  border: 1px solid rgba(216, 210, 192, 0.12);
+  font-family: "Snell Roundhand", "Bradley Hand", "Segoe Script", cursive;
+  font-size: 1.15rem;
+}
+
+.entry.diary .bubble {
+  color: var(--ink-green);
+  text-shadow: 0 0 8px var(--ink-glow);
+  font-size: 1.15rem;
+  padding-left: 2px;
+}
+
+.entry.diary .bubble::after {
+  content: "";
+}
+
+.timestamp {
+  font-size: 0.68rem;
+  color: var(--parchment-dim);
+  opacity: 0.6;
+  letter-spacing: 0.04em;
+}
+
+.cursor {
+  display: inline-block;
+  width: 0.5em;
+  animation: blink 0.9s steps(1) infinite;
+  color: var(--ink-green);
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+.empty-state {
+  margin: auto;
+  text-align: center;
+  color: var(--ink-green-dim);
+  font-style: italic;
+  max-width: 320px;
+  line-height: 1.6;
+}
+
+.entry-form {
+  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 10px 14px calc(env(safe-area-inset-bottom, 0px) + 10px);
+  background: linear-gradient(0deg, rgba(5,7,10,1) 70%, rgba(5,7,10,0));
+  border-top: 1px solid var(--border);
+}
+
+.entry-input {
+  flex: 1;
+  resize: none;
+  max-height: 120px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 10px 16px;
+  color: var(--parchment);
+  font-family: inherit;
+  font-size: 1rem;
+  outline: none;
+}
+.entry-input:focus {
+  border-color: var(--ink-green-dim);
+}
+.entry-input::placeholder {
+  color: var(--parchment-dim);
+  opacity: 0.5;
+}
+
+.send-btn {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--ink-green-dim);
+  background: rgba(61,220,132,0.08);
+  color: var(--ink-green);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.send-btn:active { background: rgba(61,220,132,0.2); }
+
+@media (prefers-color-scheme: light) {
+  /* This diary only exists in the dark. */
+}

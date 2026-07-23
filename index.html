@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+  <title>The Diary</title>
+
+  <meta name="theme-color" content="#05070a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="The Diary" />
+  <meta name="description" content="A living diary that writes back." />
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="vignette"></div>
+
+  <header class="top-bar">
+    <h1 class="title">T<span class="rm">.</span>M<span class="rm">.</span> Riddle</h1>
+    <button id="menu-btn" class="icon-btn" aria-label="Menu">&#8942;</button>
+  </header>
+
+  <nav id="menu" class="menu hidden">
+    <button id="clear-btn" class="menu-item">Burn these pages (clear diary)</button>
+    <button id="close-menu-btn" class="menu-item">Close</button>
+  </nav>
+
+  <main id="page" class="page" aria-live="polite"></main>
+
+  <form id="entry-form" class="entry-form">
+    <textarea
+      id="entry-input"
+      class="entry-input"
+      placeholder="Write your mind here..."
+      rows="1"
+      autocomplete="off"
+      autocorrect="off"
+      spellcheck="false"
+    ></textarea>
+    <button type="submit" class="send-btn" aria-label="Write">&#10148;</button>
+  </form>
+
+  <script src="app.js"></script>
+</body>
+</html>
